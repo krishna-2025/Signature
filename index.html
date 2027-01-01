@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignStudio — Create Your Email Signature</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #18243c;
+      --charcoal: #2f3847;
+      --accent: #bd4375;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(189, 67, 117, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.08), transparent 36%),
+        #f8fafc;
+    }
+
+    /* Signature Preview Styles */
+    .contact-link {
+      transition: color 0.2s ease;
+    }
+    .contact-link:hover {
+      color: var(--navy) !important;
+    }
+    .social-btn {
+      display: inline-block;
+      line-height: 0;
+      border-radius: 7px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .social-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.9;
+    }
+
+    /* Mobile Signature Preview Stacking */
+    @media (max-width: 480px) {
+      .sig-row {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+      }
+      .info-cell {
+        width: 100% !important;
+        padding: 14px 0 0 0 !important;
+        text-align: center !important;
+      }
+      .portrait-cell {
+        width: 100% !important;
+        padding: 0 !important;
+        text-align: center !important;
+      }
+      #portrait-img {
+        margin: 0 auto !important;
+      }
+      .contacts-table, .social-table, #divider-img {
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: slideUp 0.25s ease forwards;
+    }
+
+    /* Next-level ambient & entrance animations */
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(28px, -22px) scale(1.08); }
+      66% { transform: translate(-20px, 18px) scale(0.95); }
+    }
+    .blob {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(80px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatBlob 14s ease-in-out infinite;
+    }
+    .blob-1 {
+      width: 340px;
+      height: 340px;
+      background: rgba(189, 67, 117, 0.32);
+      top: -60px;
+      left: -60px;
+    }
+    .blob-2 {
+      width: 360px;
+      height: 360px;
+      background: rgba(14, 165, 233, 0.28);
+      top: 120px;
+      right: -80px;
+      animation-delay: -5s;
+    }
+    .blob-3 {
+      width: 300px;
+      height: 300px;
+      background: rgba(139, 92, 246, 0.22);
+      bottom: -40px;
+      left: 35%;
+      animation-delay: -9s;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .animated-gradient-text {
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease infinite;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      opacity: 0;
+      animation: fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.18s; }
+    .delay-3 { animation-delay: 0.28s; }
+
+    /* Interactive Card & Button Polish */
+    .preview-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .preview-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 28px 50px -18px rgba(24, 36, 60, 0.16);
+    }
+
+    .shimmer-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.65s ease;
+    }
+    .shimmer-btn:hover::after {
+      left: 140%;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col relative overflow-x-hidden">
+
+  <!-- Ambient Animated Background Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- Modern Glass Navbar -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/70 fixed top-0 left-0 right-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#18243c] via-[#5b336b] to-[#bd4375] flex items-center justify-center shadow-md shadow-[#bd4375]/25">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            <path d="M2 2l7.586 7.586"/>
+            <circle cx="11" cy="11" r="2"/>
+          </svg>
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-slate-900">Sign<span class="text-[#bd4375]">Studio</span></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Free Forever • No Login
+        </span>
+        <button type="button" id="btn-reset" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-28 pb-6 text-center animate-in delay-1">
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+      Create Your Professional <span class="animated-gradient-text text-transparent bg-clip-text bg-gradient-to-r from-[#bd4375] via-[#8b5cf6] to-[#0ea5e9]">Email Signature</span>
+    </h1>
+    <p class="mt-3 text-sm sm:text-base text-slate-500 max-w-xl mx-auto">
+      Simply enter your details, upload your photo, and paste it directly into Gmail in one click.
+    </p>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- Left Column: Clean Editor Card -->
+      <section class="animate-in delay-2 lg:col-span-5 bg-white/95 backdrop-blur-sm rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/40 p-6 sm:p-7">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center font-bold">1</span>
+            Your Details
+          </h2>
+        </div>
+
+        <form id="sig-form" class="space-y-4">
+          <!-- Photo Upload -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300/90 hover:border-[#bd4375]/60 transition">
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Profile Photo</label>
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="input-photo-file" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition shadow-sm">
+                <svg class="w-4 h-4 text-[#bd4375]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                Choose Photo
+              </label>
+              <input id="input-photo-file" type="file" accept="image/*" class="hidden" />
+              <span id="photo-status" class="text-[11px] text-slate-500"></span>
+            </div>
+            <div class="mt-3">
+              <input id="input-photo-url" type="url" placeholder="Or paste image URL (optional)" class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#bd4375]/25 focus:border-[#bd4375]" />
+            </div>
+          </div>
+
+          <!-- Name & Role -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="input-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+              <input id="input-name" type="text" value="Alex Rivera" class="w-full px-3.5 py-2.5 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#bd4375]/25 focus:border-[#bd4375] transition" />
+            </div>
+            <div>
+              <label for="input-role" class="block text-xs font-semibold text-slate-700 mb-1">Job Title</label>
+              <input id="input-role" type="text" value="Product Designer" class="w-full px-3.5 py-2.5 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#bd4375]/25 focus:border-[#bd4375] transition" />
+            </div>
+          </div>
+
+          <!-- Phone & Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="input-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
+              <input id="input-phone" type="tel" value="+91 98765 43210" class="w-full px-3.5 py-2.5 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#bd4375]/25 focus:border-[#bd4375] transition" />
+            </div>
+            <div>
+              <label for="input-email" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="input-email" type="email" value="alex.rivera@example.com" class="w-full px-3.5 py-2.5 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#bd4375]/25 focus:border-[#bd4375] transition" />
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div>
+            <label for="input-address" class="block text-xs font-semibold text-slate-700 mb-1">Location</label>
+            <input id="input-address" type="text" value="123 Business Park, Mumbai – 400001, India" class="w-full px-3.5 py-2.5 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#bd4375]/25 focus:border-[#bd4375] transition" />
+          </div>
+
+          <!-- Social Links -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="input-linkedin" class="block text-xs font-semibold text-slate-700 mb-1">LinkedIn URL</label>
+              <input id="input-linkedin" type="url" value="https://www.linkedin.com/in/your-profile" class="w-full px-3.5 py-2.5 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#bd4375]/25 focus:border-[#bd4375] transition" />
+            </div>
+            <div>
+              <label for="input-whatsapp" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number</label>
+              <input id="input-whatsapp" type="text" value="919876543210" placeholder="919876543210" class="w-full px-3.5 py-2.5 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#bd4375]/25 focus:border-[#bd4375] transition" />
+            </div>
+          </div>
+
+          <!-- Theme Colors -->
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-xs font-semibold text-slate-700 mb-2.5">Accent Colors</label>
+            <div class="flex flex-wrap items-center gap-6">
+              <label class="flex items-center gap-2.5 text-xs font-medium text-slate-600 cursor-pointer">
+                <input id="input-primary-color" type="color" value="#18243c" class="w-8 h-8 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white" />
+                Name & Icons
+              </label>
+              <label class="flex items-center gap-2.5 text-xs font-medium text-slate-600 cursor-pointer">
+                <input id="input-accent-color" type="color" value="#bd4375" class="w-8 h-8 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white" />
+                Title & Line
+              </label>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Email Window Preview & Single Primary CTA -->
+      <section class="animate-in delay-3 lg:col-span-7 space-y-5 lg:sticky lg:top-24">
+        <div class="preview-card bg-white/95 backdrop-blur-sm rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/40 overflow-hidden">
+          <!-- Mock Email Top Bar -->
+          <div class="bg-slate-50 border-b border-slate-200/80 px-5 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+              <span class="ml-2 text-xs font-semibold text-slate-500">Live Email Preview</span>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]">2</span>
+              Preview
+            </span>
+          </div>
+
+          <!-- Mock Compose Body -->
+          <div class="p-6 sm:p-10">
+            <div class="mb-6 space-y-2 text-xs text-slate-400 border-b border-slate-100 pb-4">
+              <p><span class="font-medium text-slate-500">To:</span> client@company.com</p>
+              <p><span class="font-medium text-slate-500">Subject:</span> Looking forward to connecting!</p>
+            </div>
+
+            <p class="text-sm text-slate-500 mb-6 leading-relaxed">
+              Best regards,
+            </p>
+
+            <!-- Actual Signature Preview Container -->
+            <div class="sig-wrap w-full max-w-[460px]">
+              <table class="sig-table" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; max-width:460px; border-collapse:collapse; font-family:'Inter', Arial, Helvetica, sans-serif; color:#2f3847; background:transparent;">
+                <tr class="sig-row">
+                  <!-- Left Info Column -->
+                  <td class="info-cell" valign="middle" style="padding:0 14px 0 0; vertical-align:middle; text-align:left;">
+                    <div id="preview-name" style="font-size:19px; font-weight:700; color:#18243c; letter-spacing:-0.02em; line-height:1.2; margin:0;">Alex Rivera</div>
+                    <div id="preview-role" style="font-size:12.5px; font-weight:600; color:#bd4375; letter-spacing:0.015em; margin:3px 0 0 0; line-height:1.4;">Product Designer</div>
+
+                    <!-- Colorful Gradient Divider -->
+                    <img id="divider-img" src="" width="250" height="3" alt="" style="display:block; width:100%; max-width:250px; height:3px; margin:10px 0 11px 0; border:0;" />
+
+                    <!-- Contact Details -->
+                    <table class="contacts-table" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                      <tr id="row-phone">
+                        <td valign="top" style="padding:0 8px 6px 0;"><img id="icon-phone" src="" width="14" height="14" alt="Phone" style="display:block; border:0;" /></td>
+                        <td valign="top" style="padding-bottom:6px; font-size:12px; line-height:1.35; color:#2f3847;"><a id="preview-phone" href="tel:+919876543210" class="contact-link" style="text-decoration:none; color:#2f3847;">+91 98765 43210</a></td>
+                      </tr>
+                      <tr id="row-email">
+                        <td valign="top" style="padding:0 8px 6px 0;"><img id="icon-mail" src="" width="14" height="14" alt="Email" style="display:block; border:0;" /></td>
+                        <td valign="top" style="padding-bottom:6px; font-size:12px; line-height:1.35; color:#2f3847;"><a id="preview-email" href="mailto:alex.rivera@example.com" class="contact-link" style="text-decoration:none; color:#2f3847;">alex.rivera@example.com</a></td>
+                      </tr>
+                      <tr id="row-address">
+                        <td valign="top" style="padding:0 8px 0 0;"><img id="icon-location" src="" width="14" height="14" alt="Location" style="display:block; border:0;" /></td>
+                        <td valign="top" style="font-size:12px; line-height:1.35; color:#2f3847; text-align:left;"><a id="preview-address" href="https://maps.google.com/?q=123+Business+Park,+Mumbai+400001" target="_blank" rel="noopener noreferrer" class="contact-link" style="text-decoration:none; color:#2f3847;">123 Business Park, Mumbai – 400001, India</a></td>
+                      </tr>
+                    </table>
+
+                    <!-- Social Links -->
+                    <table class="social-table" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px; border-collapse:collapse;">
+                      <tr>
+                        <td id="cell-linkedin" style="padding-right:8px;">
+                          <a id="preview-linkedin" href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="LinkedIn" title="LinkedIn" style="text-decoration:none;">
+                            <img id="icon-linkedin" src="" width="28" height="28" alt="LinkedIn" style="display:block; border:0;" />
+                          </a>
+                        </td>
+                        <td id="cell-whatsapp">
+                          <a id="preview-whatsapp" href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="WhatsApp" title="WhatsApp" style="text-decoration:none;">
+                            <img id="icon-whatsapp" src="" width="28" height="28" alt="WhatsApp" style="display:block; border:0;" />
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+
+                  <!-- Right Transparent Portrait Column -->
+                  <td class="portrait-cell" width="125" valign="middle" align="right" style="width:125px; padding:0; vertical-align:middle; text-align:right; background:transparent;">
+                    <img id="portrait-img" width="125" height="125" alt="Profile Portrait" style="display:block; width:125px; height:125px; border:0; background:transparent;" />
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- Single Clean CTA -->
+            <div class="mt-9 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p class="text-xs text-slate-500">
+                Ready? Copy and paste into <strong>Gmail → Settings → Signature</strong>.
+              </p>
+              <button type="button" id="btn-copy" class="shimmer-btn w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-[#18243c] to-[#283a5e] hover:from-[#bd4375] hover:to-[#9d3360] text-white text-sm font-bold shadow-lg shadow-slate-900/15 hover:shadow-[#bd4375]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Copy Signature
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="relative z-10 py-6 text-center text-xs text-slate-400">
+    Crafted with SignStudio • 100% client-side, your data never leaves your browser.
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xl">
+    Copied!
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULTS = {
+        name: 'Alex Rivera',
+        role: 'Product Designer',
+        phone: '+91 98765 43210',
+        email: 'alex.rivera@example.com',
+        address: '123 Business Park, Mumbai – 400001, India',
+        linkedin: 'https://www.linkedin.com/in/your-profile',
+        whatsapp: '919876543210',
+        primaryColor: '#18243c',
+        accentColor: '#bd4375'
+      };
+
+      function createDefaultPortraitDataUrl(primary, accent) {
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">' +
+          '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="' + primary + '"/>' +
+          '<stop offset="100%" stop-color="' + accent + '"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="360" height="360" fill="url(#bg)"/>' +
+          '<circle cx="180" cy="135" r="58" fill="#ffffff" fill-opacity="0.9"/>' +
+          '<path d="M72 330c0-60 48-108 108-108s108 48 108 108" fill="#ffffff" fill-opacity="0.9"/>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      const assets = {};
+      let currentPhotoSrc = null;
+
+      const els = {
+        name: document.getElementById('input-name'),
+        role: document.getElementById('input-role'),
+        phone: document.getElementById('input-phone'),
+        email: document.getElementById('input-email'),
+        address: document.getElementById('input-address'),
+        linkedin: document.getElementById('input-linkedin'),
+        whatsapp: document.getElementById('input-whatsapp'),
+        primaryColor: document.getElementById('input-primary-color'),
+        accentColor: document.getElementById('input-accent-color'),
+        photoFile: document.getElementById('input-photo-file'),
+        photoUrl: document.getElementById('input-photo-url'),
+        photoStatus: document.getElementById('photo-status'),
+        pName: document.getElementById('preview-name'),
+        pRole: document.getElementById('preview-role'),
+        pPhone: document.getElementById('preview-phone'),
+        pEmail: document.getElementById('preview-email'),
+        pAddress: document.getElementById('preview-address'),
+        pLinkedin: document.getElementById('preview-linkedin'),
+        pWhatsapp: document.getElementById('preview-whatsapp'),
+        rowPhone: document.getElementById('row-phone'),
+        rowEmail: document.getElementById('row-email'),
+        rowAddress: document.getElementById('row-address'),
+        cellLinkedin: document.getElementById('cell-linkedin'),
+        cellWhatsapp: document.getElementById('cell-whatsapp'),
+        dividerImg: document.getElementById('divider-img'),
+        portraitImg: document.getElementById('portrait-img'),
+        btnCopy: document.getElementById('btn-copy'),
+        btnReset: document.getElementById('btn-reset'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.remove('hidden');
+        els.toast.classList.add('toast-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.add('hidden');
+          els.toast.classList.remove('toast-show');
+        }, 2800);
+      }
+
+      function getIconSvgs(primary, accent) {
+        return {
+          phone: {
+            id: 'icon-phone',
+            size: 28,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="' + accent + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+          },
+          mail: {
+            id: 'icon-mail',
+            size: 28,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="' + accent + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>'
+          },
+          location: {
+            id: 'icon-location',
+            size: 28,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="' + accent + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'
+          },
+          linkedin: {
+            id: 'icon-linkedin',
+            size: 56,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 28 28"><rect width="28" height="28" rx="6.5" fill="#eef2f7"/><g transform="translate(7, 7) scale(0.5833)"><path fill="' + primary + '" d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></g></svg>'
+          },
+          whatsapp: {
+            id: 'icon-whatsapp',
+            size: 56,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 28 28"><rect width="28" height="28" rx="6.5" fill="#eef2f7"/><g transform="translate(7, 7) scale(0.5833)"><path fill="none" stroke="' + primary + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path fill="' + primary + '" d="M9.5 9.2c.3-.6.6-.6.9-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.5c-.1.1-.1.3 0 .5.4.8 1.1 1.5 1.9 1.9.2.1.4.1.5 0l.5-.5c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .4-.3.8-.8.9-.8.2-2.1.1-3.7-.7-1.7-.9-3-2.5-3.5-3.8-.3-.8-.3-1.6 0-2.4z"/></g></svg>'
+          }
+        };
+      }
+
+      function svgToPng(svgStr, pxSize, key) {
+        return new Promise(function (resolve) {
+          const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const c = document.createElement('canvas');
+              c.width = pxSize;
+              c.height = pxSize;
+              const ctx = c.getContext('2d');
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(img, 0, 0, pxSize, pxSize);
+              assets[key] = c.toDataURL('image/png');
+            } catch (e) {
+              assets[key] = dataUrl;
+            }
+            resolve();
+          };
+          img.onerror = function () {
+            assets[key] = dataUrl;
+            resolve();
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      function refreshIconsAndDivider() {
+        const primary = els.primaryColor.value || DEFAULTS.primaryColor;
+        const accent = els.accentColor.value || DEFAULTS.accentColor;
+
+        document.documentElement.style.setProperty('--navy', primary);
+        document.documentElement.style.setProperty('--accent', accent);
+
+        els.dividerImg.src =
+          'data:image/svg+xml;charset=utf-8,' +
+          encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="250" height="3" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="' + accent + '"/><stop offset="35%" stop-color="#8b5cf6"/><stop offset="68%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient></defs><rect width="250" height="3" fill="url(#g)"/></svg>');
+
+        const iconMap = getIconSvgs(primary, accent);
+        return Promise.all(
+          Object.keys(iconMap).map(function (key) {
+            const item = iconMap[key];
+            document.getElementById(item.id).src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(item.svg);
+            return svgToPng(item.svg, item.size, key);
+          })
+        );
+      }
+
+      function drawStrips(ctx, photo, size) {
+        const nw = photo.naturalWidth || photo.width || size;
+        const nh = photo.naturalHeight || photo.height || size;
+        const scale = Math.max(size / nw, size / nh);
+        const drawW = nw * scale;
+        const drawH = nh * scale;
+        const dx = (size - drawW) * 0.5;
+        const dy = (size - drawH) * 0.15;
+
+        const strips = [
+          { pts: [[0.266, 0.24], [0.406, 0.24], [0.259, 0.66], [0.119, 0.66]], accent: true },
+          { pts: [[0.471, 0.14], [0.691, 0.14], [0.418, 0.92], [0.198, 0.92]], accent: false },
+          { pts: [[0.749, 0.06], [0.959, 0.06], [0.686, 0.84], [0.476, 0.84]], accent: false },
+          { pts: [[0.863, 0.42], [0.993, 0.42], [0.881, 0.74], [0.751, 0.74]], accent: true }
+        ];
+
+        strips.forEach(function (strip) {
+          ctx.save();
+          ctx.beginPath();
+          strip.pts.forEach(function (pt, idx) {
+            if (idx === 0) ctx.moveTo(pt[0] * size, pt[1] * size);
+            else ctx.lineTo(pt[0] * size, pt[1] * size);
+          });
+          ctx.closePath();
+          ctx.clip();
+
+          if (strip.accent) {
+            ctx.filter = 'grayscale(40%) opacity(85%) contrast(90%)';
+          }
+          ctx.drawImage(photo, dx, dy, drawW, drawH);
+          ctx.restore();
+        });
+      }
+
+      function renderPortrait() {
+        return new Promise(function (resolve) {
+          const primary = els.primaryColor.value || DEFAULTS.primaryColor;
+          const accent = els.accentColor.value || DEFAULTS.accentColor;
+          const src = currentPhotoSrc || createDefaultPortraitDataUrl(primary, accent);
+
+          const photo = new Image();
+          if (/^https?:/i.test(src)) {
+            photo.crossOrigin = 'anonymous';
+          }
+
+          photo.onload = function () {
+            try {
+              const size = 360;
+              const c = document.createElement('canvas');
+              c.width = size;
+              c.height = size;
+              const ctx = c.getContext('2d');
+              ctx.clearRect(0, 0, size, size);
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              drawStrips(ctx, photo, size);
+              const png = c.toDataURL('image/png');
+              els.portraitImg.src = png;
+              assets.portrait = png;
+            } catch (err) {
+              els.portraitImg.src = src;
+              assets.portrait = src;
+            }
+            resolve();
+          };
+
+          photo.onerror = function () {
+            const fallback = createDefaultPortraitDataUrl(primary, accent);
+            els.portraitImg.src = fallback;
+            assets.portrait = fallback;
+            if (currentPhotoSrc) {
+              showToast('Could not load photo URL. Using default image.');
+            }
+            resolve();
+          };
+
+          photo.src = src;
+        });
+      }
+
+      function getCleanData() {
+        const name = els.name.value.trim() || 'Your Name';
+        const role = els.role.value.trim();
+        const phone = els.phone.value.trim();
+        const phoneDigits = phone.replace(/[^\d+]/g, '');
+        const email = els.email.value.trim();
+        const address = els.address.value.trim();
+        const linkedin = els.linkedin.value.trim();
+        const whatsappRaw = els.whatsapp.value.replace(/\D/g, '');
+        const primary = els.primaryColor.value || DEFAULTS.primaryColor;
+        const accent = els.accentColor.value || DEFAULTS.accentColor;
+        const mapsUrl = address ? 'https://maps.google.com/?q=' + encodeURIComponent(address) : '';
+        const whatsappUrl = whatsappRaw
+          ? 'https://wa.me/' + whatsappRaw + '?text=' + encodeURIComponent('Hello ' + name + ', I would like to connect with you.')
+          : '';
+        return { name, role, phone, phoneDigits, email, address, linkedin, whatsappUrl, mapsUrl, primary, accent };
+      }
+
+      function updatePreview() {
+        const d = getCleanData();
+
+        els.pName.textContent = d.name;
+        els.pName.style.color = d.primary;
+        els.pRole.textContent = d.role;
+        els.pRole.style.color = d.accent;
+        els.pRole.style.display = d.role ? 'block' : 'none';
+
+        els.rowPhone.style.display = d.phone ? '' : 'none';
+        els.pPhone.textContent = d.phone;
+        els.pPhone.href = 'tel:' + d.phoneDigits;
+
+        els.rowEmail.style.display = d.email ? '' : 'none';
+        els.pEmail.textContent = d.email;
+        els.pEmail.href = 'mailto:' + d.email;
+
+        els.rowAddress.style.display = d.address ? '' : 'none';
+        els.pAddress.textContent = d.address;
+        els.pAddress.href = d.mapsUrl;
+
+        els.cellLinkedin.style.display = d.linkedin ? '' : 'none';
+        els.pLinkedin.href = d.linkedin || '#';
+
+        els.cellWhatsapp.style.display = d.whatsappUrl ? '' : 'none';
+        els.pWhatsapp.href = d.whatsappUrl || '#';
+      }
+
+      function buildGmailHtml() {
+        const d = getCleanData();
+        const phoneRow = d.phone
+          ? '<tr><td width="22" valign="top" style="width:22px;padding:0 8px 6px 0"><img src="' + (assets.phone || '') + '" width="14" height="14" alt="" style="display:block;width:14px;height:14px;border:0;outline:none"></td><td valign="top" style="padding-bottom:6px;font-size:12px;line-height:1.35"><a href="tel:' + d.phoneDigits + '" style="text-decoration:none;color:#2f3847">' + d.phone + '</a></td></tr>'
+          : '';
+        const emailRow = d.email
+          ? '<tr><td width="22" valign="top" style="width:22px;padding:0 8px 6px 0"><img src="' + (assets.mail || '') + '" width="14" height="14" alt="" style="display:block;width:14px;height:14px;border:0;outline:none"></td><td valign="top" style="padding-bottom:6px;font-size:12px;line-height:1.35"><a href="mailto:' + d.email + '" style="text-decoration:none;color:#2f3847">' + d.email + '</a></td></tr>'
+          : '';
+        const addressRow = d.address
+          ? '<tr><td width="22" valign="top" style="width:22px;padding:0 8px 0 0"><img src="' + (assets.location || '') + '" width="14" height="14" alt="" style="display:block;width:14px;height:14px;border:0;outline:none"></td><td valign="top" style="font-size:12px;line-height:1.35"><a href="' + d.mapsUrl + '" style="text-decoration:none;color:#2f3847">' + d.address + '</a></td></tr>'
+          : '';
+
+        const linkedinCell = d.linkedin
+          ? '<td width="36" style="width:36px;padding-right:8px"><a href="' + d.linkedin + '" style="text-decoration:none"><img src="' + (assets.linkedin || '') + '" width="28" height="28" alt="" style="display:block;width:28px;height:28px;border:0;outline:none"></a></td>'
+          : '';
+        const whatsappCell = d.whatsappUrl
+          ? '<td width="28" style="width:28px"><a href="' + d.whatsappUrl + '" style="text-decoration:none"><img src="' + (assets.whatsapp || '') + '" width="28" height="28" alt="" style="display:block;width:28px;height:28px;border:0;outline:none"></a></td>'
+          : '';
+
+        return '<table cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:460px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#2f3847"><tr>' +
+          '<td valign="middle" style="padding:0 14px 0 0;vertical-align:middle">' +
+            '<div style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;line-height:1.2;color:' + d.primary + '">' + d.name + '</div>' +
+            (d.role ? '<div style="font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:600;line-height:1.4;color:' + d.accent + ';margin:3px 0 0">' + d.role + '</div>' : '') +
+            '<div style="width:100%;max-width:250px;height:3px;margin:10px 0 11px;background:' + d.accent + ';background:linear-gradient(90deg,' + d.accent + ',#8b5cf6 35%,#0ea5e9 68%,#e2e8f0)"></div>' +
+            '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">' + phoneRow + emailRow + addressRow + '</table>' +
+            (linkedinCell || whatsappCell ? '<table cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;border-collapse:collapse"><tr>' + linkedinCell + whatsappCell + '</tr></table>' : '') +
+          '</td>' +
+          '<td width="125" valign="middle" align="right" style="width:125px;vertical-align:middle"><img src="' + (assets.portrait || '') + '" width="125" height="125" alt="" style="display:block;width:125px;height:125px;border:0;outline:none"></td>' +
+        '</tr></table>';
+      }
+
+      function buildPlainText() {
+        const d = getCleanData();
+        return [d.name, d.role, d.phone, d.email, d.address].filter(Boolean).join('\n');
+      }
+
+      ['name', 'role', 'phone', 'email', 'address', 'linkedin', 'whatsapp'].forEach(function (key) {
+        els[key].addEventListener('input', updatePreview);
+      });
+
+      ['primaryColor', 'accentColor'].forEach(function (key) {
+        els[key].addEventListener('input', function () {
+          updatePreview();
+          refreshIconsAndDivider();
+          if (!currentPhotoSrc) renderPortrait();
+        });
+      });
+
+      els.photoFile.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          currentPhotoSrc = ev.target.result;
+          els.photoUrl.value = '';
+          els.photoStatus.textContent = file.name;
+          renderPortrait();
+          showToast('Photo updated!');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      let urlDebounce = null;
+      els.photoUrl.addEventListener('input', function () {
+        clearTimeout(urlDebounce);
+        urlDebounce = setTimeout(function () {
+          const val = els.photoUrl.value.trim();
+          currentPhotoSrc = val || null;
+          els.photoStatus.textContent = val ? 'Custom URL photo' : '';
+          renderPortrait();
+        }, 400);
+      });
+
+      els.btnReset.addEventListener('click', function () {
+        els.name.value = DEFAULTS.name;
+        els.role.value = DEFAULTS.role;
+        els.phone.value = DEFAULTS.phone;
+        els.email.value = DEFAULTS.email;
+        els.address.value = DEFAULTS.address;
+        els.linkedin.value = DEFAULTS.linkedin;
+        els.whatsapp.value = DEFAULTS.whatsapp;
+        els.primaryColor.value = DEFAULTS.primaryColor;
+        els.accentColor.value = DEFAULTS.accentColor;
+        els.photoUrl.value = '';
+        els.photoFile.value = '';
+        currentPhotoSrc = null;
+        els.photoStatus.textContent = '';
+        updatePreview();
+        refreshIconsAndDivider();
+        renderPortrait();
+        showToast('Defaults restored!');
+      });
+
+      els.btnCopy.addEventListener('click', async function () {
+        const origHtml = els.btnCopy.innerHTML;
+        els.btnCopy.textContent = 'Copying...';
+        await Promise.all([refreshIconsAndDivider(), renderPortrait()]);
+
+        const html = buildGmailHtml();
+        const plain = buildPlainText();
+        let copied = false;
+
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'text/html': new Blob([html], { type: 'text/html' }),
+                'text/plain': new Blob([plain], { type: 'text/plain' })
+              })
+            ]);
+            copied = true;
+          }
+        } catch (e) {}
+
+        if (!copied) {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector('.sig-wrap'));
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          document.execCommand('copy');
+          sel.removeAllRanges();
+        }
+
+        els.btnCopy.textContent = 'Copied! Paste in Gmail';
+        showToast('Signature copied! Now paste it into Gmail.');
+        setTimeout(function () { els.btnCopy.innerHTML = origHtml; }, 2400);
+      });
+
+      updatePreview();
+      refreshIconsAndDivider();
+      renderPortrait();
+    })();
+  </script>
+</body>
+</html>
